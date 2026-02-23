@@ -1,0 +1,266 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🌌 星际·灵魂共鸣</title>
+    <style>
+        :root {
+            --space-bg: #0b0d17;
+            --star-color: rgba(255, 255, 255, 0.8);
+            --accent-color: #00d2ff;
+        }
+
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            background: var(--space-bg);
+            overflow: hidden;
+            font-family: 'PingFang SC', sans-serif;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* 3D 银河背景 */
+        #galaxy-container {
+          position: fixed;
+          top: 0; left: 0; width: 100%; height: 100%;
+           /* 替换为你喜欢的银河图片URL */
+           background-image: url('https://your-image-url.jpg'); 
+           background-size: cover;
+           background-position: center;
+           z-index: -1;
+           }
+
+        @keyframes moveStars {
+            from { transform: translateY(0) translateZ(0); }
+            to { transform: translateY(-100vh) translateZ(100px); }
+        }
+
+        /* 交互容器 */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 40px;
+            padding: 50px 30px;
+            text-align: center;
+            width: 80%;
+            max-width: 400px;
+            box-shadow: 0 0 50px rgba(0, 210, 255, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        #display-text {
+            font-size: 1.4rem;
+            min-height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            text-shadow: 0 0 10px rgba(255,255,255,0.5);
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        /* 交互式按钮：长按充能 */
+        .power-btn {
+            width: 80px; height: 80px;
+            border-radius: 50%;
+            background: transparent;
+            border: 2px solid var(--accent-color);
+            position: relative;
+            cursor: pointer;
+            outline: none;
+            margin: 0 auto;
+            display: flex; align-items: center; justify-content: center;
+            transition: all 0.3s;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .power-btn::before {
+            content: "🌌"; font-size: 2rem;
+        }
+
+        .power-btn .loader {
+            position: absolute;
+            top: -5px; left: -5px; right: -5px; bottom: -5px;
+            border: 4px solid transparent;
+            border-top-color: var(--accent-color);
+            border-radius: 50%;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        /* 充能时的动画 */
+        .charging .loader {
+            opacity: 1;
+            animation: rotate 0.8s linear infinite;
+        }
+
+        @keyframes rotate { to { transform: rotate(360deg); } }
+
+        .hint {
+            margin-top: 15px;
+            font-size: 0.8rem;
+            color: #888;
+            letter-spacing: 1px;
+        }
+
+        .highlight {
+            color: var(--accent-color);
+            transform: scale(1.1);
+            text-shadow: 0 0 20px var(--accent-color);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="galaxy-container"></div>
+
+    <div class="glass-card">
+        <div id="display-text">按住银河，触碰灵魂</div>
+        <div class="power-btn" id="btn">
+            <div class="loader"></div>
+        </div>
+        <div class="hint">LONG PRESS TO CHARGE</div>
+    </div>
+
+    <script>
+        // 1. 生成星星背景
+        const galaxy = document.getElementById('galaxy-container');
+        for (let i = 0; i < 150; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            const size = Math.random() * 3 + 'px';
+            star.style.width = size;
+            star.style.height = size;
+            star.style.left = Math.random() * 100 + '%';
+            star.style.top = Math.random() * 100 + '%';
+            star.style.setProperty('--d', (Math.random() * 5 + 3) + 's');
+            galaxy.appendChild(star);
+        }
+
+        // 2. 扩充的问题库（日语）
+        const questions = [
+            // --- 冲突、情绪与磨合话题 ---
+    "どんなことで怒ることが多い？ (通常会因为什么事情生气？)",
+    "怒っている時、相手にどうしてほしい？ (生气的时候，希望对方怎么做？)",
+    "喧嘩した時、冷戦（無視）しちゃうタイプ？ (吵架的时候，你是会冷战/无视对方的类型吗？)",
+    "もし別れるとしたら、何が原因になると思う？ (如果分手的话，你觉得会是因为什么？)",
+    "喧嘩の仲直りはどうしたい？ (吵架后想怎么和好？)",
+    "過去に一番激怒したエピソードは？ (过去最让你愤怒的一件事是什么？)",
+    "私のどんな行動にイラッとする？ (我的什么行为会让你觉得火大？)",
+    "隠し事は許せる？どこまでならOK？ (能原谅隐瞒吗？到什么程度为止可以接受？)",
+    "束縛されるのは好き？嫌い？ (喜欢被束缚/管着，还是讨厌？)",
+    "倦怠期が来たらどう乗り越える？ (如果倦怠期来了，你想怎么度过？)",
+            // --- 基础恋爱观 & 习惯 ---
+    "あなたにとって恋愛とは？ (对你来说恋爱是什么？)",
+    "恋人に最も求めることは何？ (对恋人最要求的一点是什么？)",
+    "恋人とはどのくらい連絡を取る？ (希望和恋人保持怎样的联系频率？)",
+    "嫉妬深いタイプ？ (你是容易吃醋的类型吗？)",
+    "熱しやすく冷めやすい？ (你是热得快凉得也快的类型吗？)",
+    "サプライズはあり？ (能接受惊喜/感动的安排吗？)",
+    "フラッシュモブはあり？ (能接受快闪求婚这种形式吗？)",
+    "疲れている時は恋人にどうして欲しい？ (累的时候希望恋人做什么？)",
+    "理想のデートプランは？ (理想的约会计划是什么？)",
+    "恋人に言われて一番嬉しい言葉は？ (恋人说什么你会最开心？)",
+
+    // --- 关于“我”与“初识” ---
+    "私を好きになったのはいつ？なにがきっかけ？ (什么时候喜欢上我的？契机是？)",
+    "私の第一印象はどうだった？ (对我的第一印象是什么？)",
+    "私の体で好きな部分は？その理由は？ (喜欢我身体的哪个部位？理由是？)",
+    "ドキッとしちゃう異性の仕草は？ (异性什么样的动作会让你心跳加速？)",
+    "異性に惹かれるポイントは？ (异性吸引你的点在哪里？)",
+    "私と付き合ってから一番幸せだった瞬間は？ (在一起后最幸福的瞬间？)",
+    "直してほしい私の癖はある？ (有希望我改掉的小毛病吗？)",
+    "私との一番の思い出の場所は？ (和我最有回忆的地方是哪里？)",
+
+    // --- 身体 & 审美 ---
+    "あなたの体型を一言で言うと？ (用一句话形容你的体型？)",
+    "自分の体で好きな部分は？その理由は？ (自己身体最喜欢的部位和理由？)",
+    "同じく、嫌いな部分とその理由は？ (自己身体最讨厌的部位和理由？)",
+    "異性の体で好きな部分は？どんなのが理想？ (异性身体最喜欢的部位？理想型是？)",
+    "異性の体で嫌いな部分はありますか？ (异性身体有让你觉得幻灭的地方吗？)",
+    "フェチ（こだわり）はある？ (有什么特殊的癖好/控吗？)",
+
+    // --- 私密话题 (H话题) ---
+    "やってみたいプレイは？ (想要尝试的玩法是？)",
+    "やってみたいなぁっていう場所は？ (想要尝试的地点是？)",
+    "一人Ｈの時おもちゃは使う？ (一个人解决的时候会用玩具吗？)",
+    "エッチは週に何回くらいする? (你觉得一周做几次比较理想？)",
+    "エッチの時に言われたい言葉は？ (做的时候希望对方说什么？)",
+    "どこを触られるのが一番気持ちいい？ (摸哪里最舒服？)",
+    "SとM、自分はどっちだと思う？ (你觉得自己是S还是M？)",
+    "今までで一番良かったエッチは？ (目前为止最棒的一次经历是？)",
+    "終わった後のピロートークは好き？ (喜欢事后的枕边密语吗？)",
+    "照明は明るい方がいい？消した方がいい？ (喜欢开灯还是关灯？)",
+
+    // --- 假设 & 未来 ---
+    "もし1日だけ性別が入れ替わったら何をする？ (如果性别交换一天你会做什么？)",
+    "10年後の私たちはどうなっていると思う？ (你觉得10年后的我们在做什么？)",
+    "もし宝くじで3億円当たったら、二人で何に使う？ (中奖3亿日元怎么一起花？)",
+    "二人で一緒に住むならどんな部屋がいい？ (同居的话想要什么样的房子？)",
+    "明日が地球最後の日なら、最後に何を食べたい？ (世界末日最后想吃什么？)",
+    "私のどんなところを尊敬してる？ (尊敬我的哪一点？)",
+    "生まれ変わってもまた私と付き合いたい？ (下辈子还想和我在一起吗？)",
+    "二人で新しく始めたい趣味はある？ (有想一起开始的新爱好吗？)",
+    "無人島に一つだけ持っていくなら？ (去无人岛只能带一件东西带什么？)",
+    "私の家族についてどう思う？ (对我家人的看法是？)",
+    "浮気の境界線はどこから？ (对你来说出轨的界限在哪里？)",
+    "今まで誰にも言ったことがない秘密を教えて？ (告诉一个谁都没说过的秘密？)",
+    "愛してると好きの違いは何だと思う？ (你觉得“爱”和“喜欢”的区别是？)",
+    "一番感謝していることは何？ (对我最感激的一件事是什么？)",
+    "今、キスしていい？ (现在，可以亲一下吗？)"
+        ];
+
+        const btn = document.getElementById('btn');
+        const display = document.getElementById('display-text');
+        let chargeTimer = null;
+        let isDrawing = false;
+
+        // 交互逻辑：长按
+        function startCharge(e) {
+            e.preventDefault();
+            if (isDrawing) return;
+            btn.classList.add('charging');
+            
+            let count = 0;
+            chargeTimer = setInterval(() => {
+                const randomIdx = Math.floor(Math.random() * questions.length);
+                display.innerText = questions[randomIdx];
+                display.style.opacity = Math.random() * 0.5 + 0.5;
+            }, 70);
+        }
+
+        function endCharge() {
+            if (!chargeTimer) return;
+            clearInterval(chargeTimer);
+            chargeTimer = null;
+            btn.classList.remove('charging');
+            
+            // 最终定格效果
+            display.style.opacity = 1;
+            display.classList.add('highlight');
+            isDrawing = true;
+            
+            // 3秒后允许再次抽取
+            setTimeout(() => {
+                isDrawing = false;
+                display.classList.remove('highlight');
+            }, 3000);
+        }
+
+        // 绑定事件（兼容手机和电脑）
+        btn.addEventListener('mousedown', startCharge);
+        btn.addEventListener('mouseup', endCharge);
+        btn.addEventListener('touchstart', startCharge);
+        btn.addEventListener('touchend', endCharge);
+
+    </script>
+</body>
+</html>
+
